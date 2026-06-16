@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Aayu — Clinical AI Platform · Architecture Flow (Production-Tightened)</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080E1D;
+  --bg2:#0D1628;
+  --bg3:#111D33;
+  --teal:#00D9A6;
+  --teal2:#00B38A;
+  --purple:#6B7FFF;
+  --amber:#FFB547;
+  --red:#FF5B5B;
+  --green:#4ADE80;
+  --text:#E8F0FF;
+  --text2:#8892B0;
+  --border:#1E2D4A;
+  --border2:#2A3F60;
+  --glow-teal:0 0 20px rgba(0,217,166,0.4);
+  --glow-purple:0 0 20px rgba(107,127,255,0.4);
+  --glow-amber:0 0 20px rgba(255,181,71,0.4);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'Inter',sans-serif;color:var(--text)}
+
+/* ── HEADER ── */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  height:56px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;
+  background:rgba(8,14,29,0.92);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-dot{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--purple));display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;color:#fff}
+.logo-name{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:17px;color:var(--text);letter-spacing:-0.3px}
+.logo-tag{font-size:11px;color:var(--text2);font-weight:400;margin-left:2px}
+.step-counter{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text2)}
+.step-counter span{color:var(--teal);font-weight:500}
+
+/* ── MAIN LAYOUT ── */
+main{
+  position:fixed;top:56px;left:0;right:0;bottom:64px;
+  display:grid;
+  grid-template-columns:1fr 380px;
+  gap:0;
+  overflow:hidden;
+}
+
+/* ── FLOW PANEL ── */
+.flow-panel{
+  position:relative;
+  padding:20px 16px 20px 28px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  border-right:1px solid var(--border);
+}
+
+/* ── NODES ── */
+.node{
+  position:relative;
+  display:flex;
+  align-items:flex-start;
+  gap:14px;
+  padding:12px 16px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:var(--bg2);
+  transition:all 0.4s ease;
+  cursor:default;
+  z-index:2;
+}
+.node.active{
+  border-color:var(--teal);
+  background:rgba(0,217,166,0.06);
+  box-shadow:var(--glow-teal);
+}
+.node.active.purple{border-color:var(--purple);background:rgba(107,127,255,0.06);box-shadow:var(--glow-purple)}
+.node.active.amber{border-color:var(--amber);background:rgba(255,181,71,0.06);box-shadow:var(--glow-amber)}
+.node.active.green{border-color:var(--green);background:rgba(74,222,128,0.06);box-shadow:0 0 20px rgba(74,222,128,0.3)}
+.node.active.red{border-color:var(--red);background:rgba(255,91,91,0.06);box-shadow:0 0 20px rgba(255,91,91,0.3)}
+.node.done{border-color:var(--border2);background:var(--bg2);opacity:0.6}
+.node.done .node-icon{opacity:0.5}
+
+.node-icon{
+  width:36px;height:36px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;flex-shrink:0;
+  background:var(--bg3);
+  border:1px solid var(--border);
+  transition:all 0.4s;
+}
+.node.active .node-icon{background:rgba(0,217,166,0.15);border-color:var(--teal)}
+.node.active.purple .node-icon{background:rgba(107,127,255,0.15);border-color:var(--purple)}
+.node.active.amber .node-icon{background:rgba(255,181,71,0.15);border-color:var(--amber)}
+.node.active.green .node-icon{background:rgba(74,222,128,0.15);border-color:var(--green)}
+
+.node-body{flex:1;min-width:0}
+.node-label{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--text);line-height:1.3}
+.node-sub{font-size:11px;color:var(--text2);margin-top:2px;line-height:1.4}
+.node-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 7px;border-radius:4px;border:1px solid var(--border2);color:var(--text2);background:var(--bg3);white-space:nowrap}
+.tag.teal{border-color:rgba(0,217,166,0.4);color:var(--teal);background:rgba(0,217,166,0.08)}
+.tag.purple{border-color:rgba(107,127,255,0.4);color:var(--purple);background:rgba(107,127,255,0.08)}
+.tag.amber{border-color:rgba(255,181,71,0.4);color:var(--amber);background:rgba(255,181,71,0.08)}
+.tag.red{border-color:rgba(255,91,91,0.4);color:var(--red);background:rgba(255,91,91,0.08)}
+.tag.green{border-color:rgba(74,222,128,0.4);color:var(--green);background:rgba(74,222,128,0.08)}
+
+.node-status{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--teal);margin-top:4px;display:none}
+.node.active .node-status{display:block}
+
+/* ── CONNECTOR ── */
+.connector{
+  display:flex;align-items:center;justify-content:center;
+  height:22px;position:relative;z-index:1;
+  margin-left:17px;
+}
+.connector-line{
+  width:2px;height:100%;
+  background:var(--border);
+  position:relative;overflow:hidden;
+  border-radius:1px;
+}
+.connector-line::after{
+  content:'';position:absolute;top:-100%;left:0;right:0;
+  height:100%;
+  background:linear-gradient(to bottom,transparent,var(--teal),transparent);
+  transition:top 0s;
+}
+.connector-line.flowing::after{
+  animation:flow-down 0.6s ease forwards;
+}
+@keyframes flow-down{from{top:-100%}to{top:100%}}
+
+/* ── PARALLEL ROW ── */
+.parallel-row{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:8px;
+}
+.parallel-row .node{flex-direction:column;align-items:center;text-align:center;padding:10px 8px}
+.parallel-row .node-icon{margin-bottom:4px}
+.parallel-row .node-label{font-size:12px}
+.parallel-row .node-sub{font-size:10px}
+.parallel-row .node-tags{justify-content:center}
+
+/* ── INFO PANEL ── */
+.info-panel{
+  padding:24px 24px;
+  background:var(--bg);
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+}
+.info-step-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--teal);background:rgba(0,217,166,0.1);
+  border:1px solid rgba(0,217,166,0.3);
+  padding:4px 10px;border-radius:20px;
+  margin-bottom:14px;
+}
+.info-step-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+
+.info-title{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:20px;font-weight:700;
+  color:var(--text);
+  line-height:1.2;
+  margin-bottom:10px;
+}
+.info-desc{
+  font-size:13px;line-height:1.7;
+  color:var(--text2);
+  margin-bottom:18px;
+}
+.info-desc strong{color:var(--text);font-weight:500}
+
+.info-cards{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.info-card{
+  padding:12px 14px;
+  border-radius:8px;
+  background:var(--bg2);
+  border:1px solid var(--border);
+}
+.info-card-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.info-card-value{font-size:12px;color:var(--text);line-height:1.5}
+.info-card-value code{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--teal);background:rgba(0,217,166,0.08);padding:1px 5px;border-radius:3px}
+
+.info-highlight{
+  padding:14px 16px;
+  border-radius:8px;
+  border-left:3px solid var(--teal);
+  background:rgba(0,217,166,0.05);
+  font-size:12px;line-height:1.6;color:var(--text2);
+  font-style:italic;
+}
+.info-highlight.purple{border-color:var(--purple);background:rgba(107,127,255,0.05)}
+.info-highlight.amber{border-color:var(--amber);background:rgba(255,181,71,0.05)}
+
+/* ── PROGRESS BAR ── */
+footer{
+  position:fixed;bottom:0;left:0;right:0;height:64px;
+  background:rgba(8,14,29,0.95);
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 28px;gap:20px;
+  backdrop-filter:blur(12px);
+}
+.progress-track{
+  flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden;
+}
+.progress-fill{
+  height:100%;background:linear-gradient(90deg,var(--teal),var(--purple));
+  border-radius:2px;transition:width 0.5s ease;
+}
+.nav-btns{display:flex;align-items:center;gap:10px}
+.btn{
+  padding:8px 18px;border-radius:8px;
+  font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;
+  cursor:pointer;border:1px solid var(--border2);
+  background:var(--bg3);color:var(--text2);
+  transition:all 0.2s;
+}
+.btn:hover{border-color:var(--teal);color:var(--teal)}
+.btn.primary{background:rgba(0,217,166,0.15);border-color:var(--teal);color:var(--teal)}
+.btn:disabled{opacity:0.3;cursor:not-allowed}
+
+.step-dots{display:flex;gap:5px;align-items:center}
+.step-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--border2);transition:all 0.3s;cursor:pointer;
+}
+.step-dot.active{background:var(--teal);box-shadow:0 0 6px var(--teal)}
+.step-dot.done{background:var(--border2);opacity:0.6}
+
+/* ── PULSE ANIMATION ── */
+@keyframes node-pulse{
+  0%{box-shadow:var(--glow-teal)}
+  50%{box-shadow:0 0 30px rgba(0,217,166,0.6)}
+  100%{box-shadow:var(--glow-teal)}
+}
+.node.active{animation:node-pulse 2s infinite}
+.node.active.purple{animation:node-pulse-purple 2s infinite}
+.node.active.amber{animation:node-pulse-amber 2s infinite}
+@keyframes node-pulse-purple{0%{box-shadow:var(--glow-purple)}50%{box-shadow:0 0 30px rgba(107,127,255,0.6)}100%{box-shadow:var(--glow-purple)}}
+@keyframes node-pulse-amber{0%{box-shadow:var(--glow-amber)}50%{box-shadow:0 0 30px rgba(255,181,71,0.6)}100%{box-shadow:var(--glow-amber)}}
+
+/* ── FADE TRANSITIONS ── */
+.info-panel>*{transition:opacity 0.3s}
+.fade-out{opacity:0}
+.fade-in{opacity:1}
+
+/* ── SCANLINE AMBIENT ── */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,217,166,0.01) 2px,rgba(0,217,166,0.01) 4px);
+  pointer-events:none;z-index:999;
+}
+
+/* ── TOKEN BAR ── */
+.token-bar{display:flex;gap:3px;margin-top:8px;align-items:center}
+.token-seg{height:6px;border-radius:3px;transition:width 0.5s ease}
+.token-label{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text2);white-space:nowrap}
+
+/* scrollbar */
+.info-panel::-webkit-scrollbar{width:4px}
+.info-panel::-webkit-scrollbar-track{background:transparent}
+.info-panel::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot">A</div>
+    <div>
+      <span class="logo-name">Aayu</span>
+      <span class="logo-tag">· Clinical AI Platform</span>
+    </div>
+  </div>
+  <div class="step-counter">Step <span id="hdr-step">1</span> of 11</div>
+</header>
+
+<main>
+  <!-- ── FLOW PANEL ── -->
+  <div class="flow-panel">
+
+    <!-- Node 0: User -->
+    <div class="node" id="n0">
+      <div class="node-icon">👨‍⚕️</div>
+      <div class="node-body">
+        <div class="node-label">Doctor / Patient Query</div>
+        <div class="node-sub">"Metformin CKD mein safe hai kya? Creatinine 2.1 hai"</div>
+        <div class="node-tags">
+          <span class="tag teal">Hindi</span>
+          <span class="tag">Hinglish</span>
+          <span class="tag">English</span>
+        </div>
+        <div class="node-status">● Query received</div>
+      </div>
+    </div>
+
+    <div class="connector"><div class="connector-line" id="c0"></div></div>
+
+    <!-- Node 1: Chat UI -->
+    <div class="node" id="n1">
+      <div class="node-icon">💬</div>
+      <div class="node-body">
+        <div class="node-label">Aayu Chat UI</div>
+        <div class="node-sub">Next.js · streaming · DPO feedback · auth</div>
+        <div class="node-tags">
+          <span class="tag">Next.js 14</span>
+          <span class="tag">Razorpay billing</span>
+          <span class="tag">JWT session</span>
+        </div>
+        <div class="node-status">● Forwarding to MCP</div>
+      </div>
+    </div>
+
+    <div class="connector"><div class="connector-line" id="c1"></div></div>
+
+    <!-- Node 2: MCP Orchestrator -->
+    <div class="node purple" id="n2">
+      <div class="node-icon">🛡️</div>
+      <div class="node-body">
+        <div class="node-label">MCP Orchestrator — SafeOrchestrator</div>
+        <div class="node-sub">Rate limit → Policy auth → Intent classify → Tool authorize</div>
+        <div class="node-tags">
+          <span class="tag purple">Rate limiter</span>
+          <span class="tag purple">PolicyEngine</span>
+          <span class="tag purple">Intent classifier</span>
+          <span class="tag purple">Audit log</span>
+        </div>
+        <div class="node-status">● Intent = CDS · mode = agent</div>
+      </div>
+    </div>
+
+    <div class="connector"><div class="connector-line" id="c2"></div></div>
+
+    <!-- Node 3: Source Selection -->
+    <div class="node" id="n3">
+      <div class="node-icon">🎯</div>
+      <div class="node-body">
+        <div class="node-label">Smart Source Selection</div>
+        <div class="node-sub">CDS intent + patient_id present → RAG + Neo4j + HMS needed</div>
+        <div class="node-tags">
+          <span class="tag teal">sources_needed()</span>
+          <span class="tag">skip unused backends</span>
+        </div>
+        <div class="node-status">● 3 sources selected</div>
+      </div>
+    </div>
+
+    <div class="connector"><div class="connector-line" id="c3"></div></div>
+
+    <!-- Node 4: Parallel Fetch -->
+    <div class="parallel-row" id="n4-row">
+      <div class="node" id="n4a">
+        <div class="node-icon">📚</div>
+        <div class="node-body">
+          <div class="node-label">RAG Server</div>
+          <div class="node-sub">Qdrant vector search · top-5 · score &gt;0.72</div>
+          <div class="node-tags"><span class="tag teal">multilingual-e5</span></div>
+          <div class="node-status">● 4 chunks returned</div>
+        </div>
+      </div>
+      <div class="node" id="n4b">
+        <div class="node-icon">🕸️</div>
+        <div class="node-body">
+          <div class="node-label">Graph RAG</div>
+          <div class="node-sub">Neo4j · 30M nodes · 2-hop · LIMIT 15</div>
+          <div class="node-tags"><span class="tag purple">Cypher query</span></div>
+          <div class="node-status">● 3 relationships</div>
+        </div>
+      </div>
+      <div class="node" id="n4c">
+        <div class="node-icon">🏥</div>
+        <div class="node-body">
+          <div class="node-label">HMS API</div>
+          <div class="node-sub">30+ microservices · patient labs · vitals</div>
+          <div class="node-tags"><span class="tag amber">patient data</span></div>
+          <div class="node-status">● Labs fetched</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="connector"><div class="connector-line" id="c4"></div></div>
+
+    <!-- Node 5: Token Budget -->
+    <div class="node" id="n5">
+      <div class="node-icon">⚖️</div>
+      <div class="node-body">
+        <div class="node-label">Token Budget Enforcer</div>
+        <div class="node-sub">Rerank → fit all sources within 2000 tokens</div>
+        <div class="token-bar">
+          <div class="token-seg" style="width:80px;background:var(--amber)" title="HMS"></div>
+          <span class="token-label">HMS 400</span>
+          <div class="token-seg" style="width:120px;background:var(--teal);margin-left:4px"></div>
+          <span class="token-label">RAG 600</span>
+          <div class="token-seg" style="width:60px;background:var(--purple);margin-left:4px"></div>
+          <span class="token-label">Neo4j 300</span>
+        </div>
+        <div class="node-status">● Context: 1847 / 2000 tokens</div>
+      </div>
+    </div>
+
+    <div class="connector"><div class="connector-line" id="c5"></div></div>
+
+    <!-- Node 6: Clinical Verifier -->
+    <div class="node amber" id="n6">
+      <div class="node-icon">🔬</div>
+      <div class="node-body">
+        <div class="node-label">Evidence & Safety Pre-check</div>
+        <div class="node-sub">Contraindication signals · missing patient context · evidence readiness</div>
+        <div class="node-tags">
+          <span class="tag amber">WARN</span>
+          <span class="tag">contraindication detected</span>
+          <span class="tag">clinician review required</span>
+        </div>
+        <div class="node-status">● WARN signal prepared for verifier</div>
+      </div>
+    </div>
+
+    <div class="connector"><div class="connector-line" id="c6"></div></div>
+
+    <!-- Node 7: vLLM -->
+    <div class="node" id="n7">
+      <div class="node-icon">🧠</div>
+      <div class="node-body">
+        <div class="node-label">vLLM Engine — Aayu-Health-8B-AWQ</div>
+        <div class="node-sub">Fine-tuned Llama 3.1 · DPO LoRA · 6-layer guardrails</div>
+        <div class="node-tags">
+          <span class="tag teal">streaming SSE</span>
+          <span class="tag">AWQ quantized</span>
+          <span class="tag">GKE L4 GPU</span>
+        </div>
+        <div class="node-status">● Generating response…</div>
+      </div>
+    </div>
+
+    <div class="connector"><div class="connector-line" id="c7"></div></div>
+
+    <!-- Node 8: Response + DPO -->
+    <div class="node green" id="n8">
+      <div class="node-icon">✅</div>
+      <div class="node-body">
+        <div class="node-label">Post-answer Verifier → Response + DPO</div>
+        <div class="node-sub">Draft checked · warnings attached · feedback → training export</div>
+        <div class="node-tags">
+          <span class="tag amber">verified output</span>
+          <span class="tag teal">DPO export</span>
+          <span class="tag">SFT / KTO</span>
+          <span class="tag purple">PHI-safe audit</span>
+        </div>
+        <div class="node-status">● Response delivered · feedback collected</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── INFO PANEL ── -->
+  <div class="info-panel" id="info-panel">
+    <div class="info-step-badge"><span class="dot"></span> <span id="info-badge">STEP 1 OF 11</span></div>
+    <div class="info-title" id="info-title">Loading…</div>
+    <div class="info-desc" id="info-desc"></div>
+    <div class="info-cards" id="info-cards"></div>
+    <div class="info-highlight" id="info-highlight" style="display:none"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="step-dots" id="step-dots"></div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill" style="width:9%"></div>
+  </div>
+  <div class="nav-btns">
+    <button class="btn" id="btn-prev" onclick="prevStep()">← Prev</button>
+    <button class="btn primary" id="btn-play" onclick="togglePlay()">⏸ Pause</button>
+    <button class="btn" id="btn-next" onclick="nextStep()">Next →</button>
+  </div>
+</footer>
+
+<script>
+const STEPS = [
+  {
+    nodes:['n0'], connectors:[],
+    color:'teal',
+    badge:'STEP 1 OF 11 — QUERY',
+    title:'Doctor sends a clinical query',
+    desc:'Aayu supports <strong>Hindi, Hinglish, and English</strong> queries — no language barrier. A doctor or patient types their question naturally. Here the doctor asks about Metformin safety in a CKD patient, mentioning specific lab values.',
+    cards:[
+      {label:'Sample Query',value:'"Metformin CKD mein safe hai kya? Creatinine 2.1 hai"'},
+      {label:'Language Detection',value:'Automatic — multilingual-e5-small embedding model handles all 3 languages in same vector space'},
+      {label:'Input Channels',value:'Web Chat UI · Mobile App · API (future)'},
+    ],
+    highlight:{text:'"bukhar", "fever", "बुखार" — teeno same vector space mein hain. Language se route nahi banta — meaning se banta hai.',cls:'teal'}
+  },
+  {
+    nodes:['n0','n1'], connectors:['c0'],
+    color:'teal',
+    badge:'STEP 2 OF 11 — CHAT UI',
+    title:'Aayu Chat UI receives the query',
+    desc:'The <strong>Next.js 14</strong> frontend handles authentication, billing (Razorpay), conversation history, and streaming. It passes the query to the MCP server with user identity, session context, and least-privilege patient context.',
+    cards:[
+      {label:'Tech Stack',value:'Next.js 14 · Prisma ORM · PostgreSQL · Redis · JWT auth'},
+      {label:'Auth Methods',value:'Email OTP · Google OAuth · GitHub OAuth · Phone OTP · role-aware clinician/patient session'},
+      {label:'Billing',value:'Razorpay integration · Token quota per plan · Usage tracking'},
+    ],
+    highlight:{text:'UI streams the response back token-by-token using SSE (Server-Sent Events) — doctor sees the answer as it is generated, like ChatGPT.',cls:'teal'}
+  },
+  {
+    nodes:['n1','n2'], connectors:['c1'],
+    color:'purple',
+    badge:'STEP 3 OF 11 — SAFETY GATE',
+    title:'MCP Orchestrator: 4-layer safety check',
+    desc:'Every request passes through <strong>SafeOrchestrator</strong> — a strict pipeline with no shortcuts. Rate limit → Policy authorization → Intent classification → Tool authorization. If any check fails, the request is blocked and logged.',
+    cards:[
+      {label:'Rate Limiter',value:'Redis-backed distributed per-user throttling · works correctly across multiple MCP pods'},
+      {label:'Policy Engine',value:'JSON-defined matrix · per-tool risk tiers · role-based access (PATIENT vs CLINICIAN vs ADMIN)'},
+      {label:'Audit Log',value:'Every request logged with PHI-hashed patient ID · SHA-256 truncated · no raw PHI in model/audit logs'},
+    ],
+    highlight:{text:'Ek bhi layer skip nahi hoti. Chahe query kitni bhi simple ho — rate limit pehle check hoti hai, policy baad mein. Order hardcoded hai.',cls:'purple'}
+  },
+  {
+    nodes:['n2'], connectors:[],
+    color:'purple',
+    badge:'STEP 4 OF 11 — INTENT',
+    title:'Intent Classifier: What does the query need?',
+    desc:'The classifier decides which backend(s) to call. It uses <strong>keyword rules first</strong> (fast, cheap), then <strong>embedding similarity</strong> for multilingual queries, then <strong>LLM fallback</strong> only for genuinely ambiguous cases.',
+    cards:[
+      {label:'Intent Types',value:'rag · hms · graph · cds · smalltalk'},
+      {label:'This Query',value:'Intent = CDS (clinical decision support) · mode = agent · needs multiple sources'},
+      {label:'CDS Triggers',value:'"safe hai kya", "dose adjust", "drug interaction", "contraindication"'},
+    ],
+    highlight:{text:'Hindi query "Metformin CKD mein safe hai kya" → embedding model samajhta hai ye CDS query hai, even though "safe" word alag language mein hai.',cls:'purple'}
+  },
+  {
+    nodes:['n2','n3'], connectors:['c2'],
+    color:'teal',
+    badge:'STEP 5 OF 11 — ROUTING',
+    title:'Smart Source Selection',
+    desc:'Instead of calling all backends for every query, <strong>sources_needed()</strong> selects only relevant backends based on intent and context. This saves 60-70% of unnecessary API calls.',
+    cards:[
+      {label:'RAG query',value:'sources = [rag] only — no Neo4j, no HMS'},
+      {label:'HMS query',value:'sources = [hms] only — needs patient_id'},
+      {label:'CDS query (this case)',value:'sources = [rag, neo4j, hms] — all 3 only when patient_id + role authorization are present'},
+    ],
+    highlight:{text:'Agar patient_id ya permission nahi hai to HMS call hi nahi hoti. Simple guideline lookup mein Neo4j skip ho jata hai. Smart routing = faster + safer + cheaper.',cls:'teal'}
+  },
+  {
+    nodes:['n3','n4a','n4b','n4c'], connectors:['c3'],
+    color:'teal',
+    badge:'STEP 6 OF 11 — PARALLEL FETCH',
+    title:'3 backends called simultaneously',
+    desc:'Using <strong>asyncio.gather()</strong>, all 3 sources are called at the same time — not one by one. Total wait time = slowest source, not sum of all. If any source fails, others continue (return_exceptions=True).',
+    cards:[
+      {label:'RAG Server',value:'Qdrant vector search · multilingual embeddings · top-5 chunks · score threshold 0.72 · internal API-key auth'},
+      {label:'Graph RAG — Neo4j',value:'30M nodes, 35M edges · 2-hop Cypher query · LIMIT 15 enforced · entity extraction first'},
+      {label:'HMS Microservices',value:'30+ services · minimum-necessary patient labs, vitals, medications · creatinine=2.1 fetched after authorization'},
+    ],
+    highlight:{text:'Neo4j mein 30 million nodes hain — lekin hum sirf 2-hop subgraph lete hain aur LIMIT 15 lagate hain. Poora graph kabhi nahi aata.',cls:'purple'}
+  },
+  {
+    nodes:['n4a','n4b','n4c','n5'], connectors:['c4'],
+    color:'teal',
+    badge:'STEP 7 OF 11 — TOKEN BUDGET',
+    title:'Token Budget: All 3 sources → 2000 tokens',
+    desc:'Raw results from 3 backends can be 50,000+ tokens. <strong>budget_evidence()</strong> lexically reranks all chunks by relevance, then fits the most relevant content within 2000 tokens — per-source budget enforced.',
+    cards:[
+      {label:'HMS allocation',value:'400 tokens · patient-specific data always gets priority slot'},
+      {label:'RAG allocation',value:'600 tokens · top-3 most relevant guideline chunks'},
+      {label:'Neo4j allocation',value:'300 tokens · contraindication relationships in text format'},
+      {label:'Clinical boost',value:'+0.05 score for chunks containing "contraindicated", "severity", "creatinine"'},
+    ],
+    highlight:{text:'LLM ko 2000 tokens milte hain — focused, relevant, compact. 50,000 token context nahi. Isse answer fast hota hai aur hallucination kam hoti hai.',cls:'teal'}
+  },
+  {
+    nodes:['n5','n6'], connectors:['c5'],
+    color:'amber',
+    badge:'STEP 8 OF 11 — PRE-GENERATION SAFETY',
+    title:'Evidence & Safety Pre-check before generation',
+    desc:'Before the model writes the answer, Aayu prepares deterministic safety signals from evidence: contraindications, missing patient context, unsupported-lab risk, and mandatory clinician-review notes.',
+    cards:[
+      {label:'Check 1 — Contraindication Signal',value:'Evidence contains "CONTRAINDICATED_IN → CKD_Stage4" → generation prompt receives a mandatory WARN signal'},
+      {label:'Check 2 — Unsupported-number Risk',value:'If draft later says "creatinine is 1.8" while evidence says 2.1 → post-answer verifier can BLOCK'},
+      {label:'Check 3 — Missing Patient Context',value:'Medication decision without patient data requires uncertainty + clinician-review language'},
+      {label:'Hindi support',value:'Hindi stopwords included in overlap check — "है", "में", "की" filtered correctly'},
+    ],
+    highlight:{text:'Is stage par system LLM ko blind answer dene nahi deta. Evidence signals pehle prompt mein jaate hain; final answer LLM ke baad verify hota hai.',cls:'amber'}
+  },
+  {
+    nodes:['n6','n7'], connectors:['c6'],
+    color:'teal',
+    badge:'STEP 9 OF 11 — LLM INFERENCE',
+    title:'vLLM generates the clinical answer',
+    desc:'The compact 2000-token context + pre-check safety signals go to <strong>Aayu-Health-8B-AWQ</strong> — a fine-tuned Llama 3.1 8B model with DPO LoRA, running on GKE with L4 GPU, AWQ quantized for efficiency.',
+    cards:[
+      {label:'Model',value:'aayu-health-8b-v5-dpo · Llama 3.1 8B base · QLoRA fine-tuned · AWQ quantized'},
+      {label:'Guardrails',value:'6-layer pipeline: identity guard · emergency guard · input guard · pediatric · pregnancy · output guard'},
+      {label:'Inference',value:'GKE L4 GPU node pool · vLLM serving · OpenAI-compatible API · streaming SSE'},
+    ],
+    highlight:{text:'Model Indian clinical context, ICMR-style guidelines, South Asian BMI thresholds, and Hinglish support ke liye tuned hai — final clinical decision hamesha clinician ke under rahega.',cls:'teal'}
+  },
+  {
+    nodes:['n7','n8'], connectors:['c7'],
+    color:'green',
+    badge:'STEP 10 OF 11 — POST-ANSWER VERIFICATION',
+    title:'Draft answer is verified, then streamed',
+    desc:'After vLLM drafts the response, the post-answer clinical verifier checks it against evidence. Unsupported numbers can be blocked; contraindications and uncertainty warnings are attached before the response reaches the doctor.',
+    cards:[
+      {label:'Answer Format',value:'Differential diagnosis · Investigations · Treatment plan · Red flags · Evidence references'},
+      {label:'Warning Attached',value:'"Metformin is generally CONTRAINDICATED in CKD Stage 4 (eGFR <30). Clinician review recommended."'},
+      {label:'Sources Cited',value:'[RAG: ICMR Guidelines 2023] [Neo4j: Metformin→CONTRAINDICATED→CKD_Stage4] [HMS: creatinine=2.1]'},
+    ],
+    highlight:{text:'High-risk cases mein uncertainty statement and clinician-review language mandatory hai. Verifier unsupported claims ko flag/block karta hai before final streaming.',cls:'teal'}
+  },
+  {
+    nodes:['n8'], connectors:[],
+    color:'green',
+    badge:'STEP 11 OF 11 — FLYWHEEL',
+    title:'DPO Flywheel: Today\'s feedback = tomorrow\'s training',
+    desc:'After the doctor reads the answer, they can rate it 👍 or 👎. Feedback goes into a reviewed <strong>DPO/SFT/KTO export pipeline</strong> — creating curated training data for the next model version. Safety-tagged examples are reviewed before training.',
+    cards:[
+      {label:'Feedback Collection',value:'Thumbs up/down · Admin feedback review · Gold standard response writing · Safety violation tagging'},
+      {label:'Training Export',value:'export-dpo-jsonl.ts · export-sft-jsonl.ts · export-kto-jsonl.ts — scripts for each training format'},
+      {label:'Model Improvement',value:'DPO LoRA fine-tuning with TRL DPOTrainer · QLoRA r=16 · beta=0.1 · deployed to GKE'},
+      {label:'Full Loop',value:'User query → MCP → RAG+Graph+HMS → vLLM → Answer → Feedback → Training → Better model'},
+    ],
+    highlight:{text:'Ye controlled learning loop hai: feedback pehle review hota hai, unsafe examples tag hote hain, phir curated data next model version mein jaata hai.',cls:'teal'}
+  },
+];
+
+let currentStep = 0;
+let playing = true;
+let timer = null;
+
+const allNodeIds = ['n0','n1','n2','n3','n4a','n4b','n4c','n5','n6','n7','n8'];
+const allConnIds = ['c0','c1','c2','c3','c4','c5','c6','c7'];
+
+function render(step){
+  const s = STEPS[step];
+
+  // Reset all nodes
+  allNodeIds.forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.className='node';
+    if(id==='n4a'||id==='n4b'||id==='n4c'){
+      // inside parallel row
+    }
+  });
+
+  // Mark done nodes (all nodes from previous steps)
+  const prevNodes=new Set();
+  for(let i=0;i<step;i++){STEPS[i].nodes.forEach(n=>prevNodes.add(n))}
+  prevNodes.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.classList.add('done')}
+  });
+
+  // Activate current nodes
+  s.nodes.forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.className='node active';
+    const col=s.color==='purple'?'purple':s.color==='amber'?'amber':s.color==='green'?'green':'';
+    if(col)el.classList.add(col);
+  });
+
+  // Animate connectors
+  allConnIds.forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.classList.remove('flowing');
+  });
+  s.connectors.forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    void el.offsetWidth;
+    el.classList.add('flowing');
+  });
+
+  // Update info panel
+  const panel=document.getElementById('info-panel');
+  panel.style.opacity='0';
+  setTimeout(()=>{
+    document.getElementById('info-badge').textContent=s.badge;
+    document.getElementById('info-title').textContent=s.title;
+    document.getElementById('info-desc').innerHTML=s.desc;
+
+    const cardsEl=document.getElementById('info-cards');
+    cardsEl.innerHTML='';
+    s.cards.forEach(c=>{
+      const div=document.createElement('div');
+      div.className='info-card';
+      div.innerHTML=`<div class="info-card-label">${c.label}</div><div class="info-card-value">${c.value}</div>`;
+      cardsEl.appendChild(div);
+    });
+
+    const hl=document.getElementById('info-highlight');
+    if(s.highlight){
+      hl.textContent=s.highlight.text;
+      hl.className='info-highlight '+(s.highlight.cls||'');
+      hl.style.display='block';
+    } else {
+      hl.style.display='none';
+    }
+
+    panel.style.opacity='1';
+  },180);
+
+  // Progress
+  const pct=Math.round(((step+1)/STEPS.length)*100);
+  document.getElementById('progress-fill').style.width=pct+'%';
+
+  // Header counter
+  document.getElementById('hdr-step').textContent=step+1;
+
+  // Dots
+  document.querySelectorAll('.step-dot').forEach((d,i)=>{
+    d.className='step-dot'+(i===step?' active':i<step?' done':'');
+  });
+
+  // Buttons
+  document.getElementById('btn-prev').disabled=step===0;
+  document.getElementById('btn-next').disabled=step===STEPS.length-1;
+}
+
+function nextStep(){
+  if(currentStep<STEPS.length-1){currentStep++;render(currentStep)}
+  else{stopPlay()}
+}
+function prevStep(){if(currentStep>0){currentStep--;render(currentStep)}}
+
+function startPlay(){
+  playing=true;
+  document.getElementById('btn-play').textContent='⏸ Pause';
+  timer=setInterval(()=>{
+    if(currentStep<STEPS.length-1){currentStep++;render(currentStep)}
+    else{stopPlay()}
+  },3500);
+}
+function stopPlay(){
+  playing=false;
+  document.getElementById('btn-play').textContent='▶ Play';
+  clearInterval(timer);timer=null;
+}
+function togglePlay(){if(playing)stopPlay();else startPlay()}
+
+// Build dots
+const dotsEl=document.getElementById('step-dots');
+STEPS.forEach((_,i)=>{
+  const d=document.createElement('div');
+  d.className='step-dot'+(i===0?' active':'');
+  d.onclick=()=>{currentStep=i;render(i)};
+  dotsEl.appendChild(d);
+});
+
+// Keyboard nav
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' ')nextStep();
+  if(e.key==='ArrowLeft')prevStep();
+  if(e.key==='p'||e.key==='P')togglePlay();
+});
+
+// Init
+render(0);
+setTimeout(startPlay,1500);
+</script>
+</body>
+</html>
