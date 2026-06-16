@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Aayu — Clinical AI Platform · Architecture Flow (Production-Tightened)</title>
+<title>Aayu — Architecture Flow</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -56,12 +56,14 @@ main{
 /* ── FLOW PANEL ── */
 .flow-panel{
   position:relative;
-  padding:20px 16px 20px 28px;
-  overflow:hidden;
+  padding:20px 16px 32px 28px;
+  overflow-y:auto;
+  overflow-x:hidden;
   display:flex;
   flex-direction:column;
   gap:0;
   border-right:1px solid var(--border);
+  scroll-behavior:smooth;
 }
 
 /* ── NODES ── */
@@ -151,6 +153,14 @@ main{
 .parallel-row .node-label{font-size:12px}
 .parallel-row .node-sub{font-size:10px}
 .parallel-row .node-tags{justify-content:center}
+
+/* left flow spacing + scrolling */
+.flow-panel>.node,.flow-panel>.parallel-row{margin-bottom:12px}
+.flow-panel>.connector{margin-bottom:12px}
+.flow-panel>.node:last-child,.flow-panel>.parallel-row:last-child{margin-bottom:0}
+.flow-panel::-webkit-scrollbar{width:4px}
+.flow-panel::-webkit-scrollbar-track{background:transparent}
+.flow-panel::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
 
 /* ── INFO PANEL ── */
 .info-panel{
@@ -429,7 +439,7 @@ body::before{
           <span class="tag">contraindication detected</span>
           <span class="tag">clinician review required</span>
         </div>
-        <div class="node-status">● WARN signal prepared for verifier</div>
+        <div class="node-status">● Contraindication detected in evidence → flagged for post-answer check</div>
       </div>
     </div>
 
