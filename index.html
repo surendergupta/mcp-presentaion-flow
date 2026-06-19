@@ -297,14 +297,13 @@ body::before{
     <div class="logo-dot">A</div>
     <div>
       <span class="logo-name">Aayu</span>
-      <span class="logo-tag">· Clinical AI Platform</span>
+      <span class="logo-tag">· Hardened Clinical AI Platform</span>
     </div>
   </div>
-  <div class="step-counter">Step <span id="hdr-step">1</span> of 11</div>
+  <div class="step-counter">Step <span id="hdr-step">1</span> of 12</div>
 </header>
 
 <main>
-  <!-- ── FLOW PANEL ── -->
   <div class="flow-panel">
 
     <!-- Node 0: User -->
@@ -312,7 +311,7 @@ body::before{
       <div class="node-icon">👨‍⚕️</div>
       <div class="node-body">
         <div class="node-label">Doctor / Patient Query</div>
-        <div class="node-sub">"Metformin CKD mein safe hai kya? Creatinine 2.1 hai"</div>
+        <div class="node-sub">Informal Hindi, Hinglish, or English clinical question</div>
         <div class="node-tags">
           <span class="tag teal">Hindi</span>
           <span class="tag">Hinglish</span>
@@ -329,160 +328,210 @@ body::before{
       <div class="node-icon">💬</div>
       <div class="node-body">
         <div class="node-label">Aayu Chat UI</div>
-        <div class="node-sub">Next.js · streaming · DPO feedback · auth</div>
+        <div class="node-sub">Next.js 16 · auth · quota · safe streaming/buffering</div>
         <div class="node-tags">
-          <span class="tag">Next.js 14</span>
-          <span class="tag">Razorpay billing</span>
+          <span class="tag">Next.js 16</span>
           <span class="tag">JWT session</span>
+          <span class="tag amber">atomic billing</span>
         </div>
-        <div class="node-status">● Forwarding to MCP</div>
+        <div class="node-status">● Context packaged for MCP</div>
       </div>
     </div>
 
     <div class="connector"><div class="connector-line" id="c1"></div></div>
 
-    <!-- Node 2: MCP Orchestrator -->
-    <div class="node purple" id="n2">
-      <div class="node-icon">🛡️</div>
+    <!-- Node 2: Conversation Memory -->
+    <div class="node" id="n2">
+      <div class="node-icon">🧾</div>
       <div class="node-body">
-        <div class="node-label">MCP Orchestrator — SafeOrchestrator</div>
-        <div class="node-sub">Rate limit → Policy auth → Intent classify → Tool authorize</div>
+        <div class="node-label">Conversation Context + Summary</div>
+        <div class="node-sub">Persisted summary metadata + latest raw turns only</div>
         <div class="node-tags">
-          <span class="tag purple">Rate limiter</span>
-          <span class="tag purple">PolicyEngine</span>
-          <span class="tag purple">Intent classifier</span>
-          <span class="tag purple">Audit log</span>
+          <span class="tag teal">lastSummary</span>
+          <span class="tag">summarizedTurnCount</span>
+          <span class="tag">PHI redaction</span>
         </div>
-        <div class="node-status">● Intent = CDS · mode = agent</div>
+        <div class="node-status">● Old turns compressed safely</div>
       </div>
     </div>
 
     <div class="connector"><div class="connector-line" id="c2"></div></div>
 
-    <!-- Node 3: Source Selection -->
-    <div class="node" id="n3">
-      <div class="node-icon">🎯</div>
+    <!-- Node 3: MCP Orchestrator -->
+    <div class="node purple" id="n3">
+      <div class="node-icon">🛡️</div>
       <div class="node-body">
-        <div class="node-label">Smart Source Selection</div>
-        <div class="node-sub">CDS intent + patient_id present → RAG + Neo4j + HMS needed</div>
+        <div class="node-label">MCP Orchestrator — SafeOrchestrator</div>
+        <div class="node-sub">Rate limit → policy auth → route → tool authorization</div>
         <div class="node-tags">
-          <span class="tag teal">sources_needed()</span>
-          <span class="tag">skip unused backends</span>
+          <span class="tag purple">Rate limiter</span>
+          <span class="tag purple">PolicyEngine</span>
+          <span class="tag purple">Admin logs</span>
+          <span class="tag purple">Metrics</span>
         </div>
-        <div class="node-status">● 3 sources selected</div>
+        <div class="node-status">● Request admitted or blocked</div>
       </div>
     </div>
 
     <div class="connector"><div class="connector-line" id="c3"></div></div>
 
-    <!-- Node 4: Parallel Fetch -->
-    <div class="parallel-row" id="n4-row">
-      <div class="node" id="n4a">
-        <div class="node-icon">📚</div>
-        <div class="node-body">
-          <div class="node-label">RAG Server</div>
-          <div class="node-sub">Qdrant vector search · top-5 · score &gt;0.72</div>
-          <div class="node-tags"><span class="tag teal">multilingual-e5</span></div>
-          <div class="node-status">● 4 chunks returned</div>
+    <!-- Node 4: Router -->
+    <div class="node purple" id="n4">
+      <div class="node-icon">🎯</div>
+      <div class="node-body">
+        <div class="node-label">Router L99 Intent Classifier</div>
+        <div class="node-sub">Normalizer + signal scoring + E5 top-k margin gate</div>
+        <div class="node-tags">
+          <span class="tag purple">query_normalizer</span>
+          <span class="tag">low-margin clarify</span>
+          <span class="tag amber">review event</span>
         </div>
-      </div>
-      <div class="node" id="n4b">
-        <div class="node-icon">🕸️</div>
-        <div class="node-body">
-          <div class="node-label">Graph RAG</div>
-          <div class="node-sub">Neo4j · 30M nodes · 2-hop · LIMIT 15</div>
-          <div class="node-tags"><span class="tag purple">Cypher query</span></div>
-          <div class="node-status">● 3 relationships</div>
-        </div>
-      </div>
-      <div class="node" id="n4c">
-        <div class="node-icon">🏥</div>
-        <div class="node-body">
-          <div class="node-label">HMS API</div>
-          <div class="node-sub">30+ microservices · patient labs · vitals</div>
-          <div class="node-tags"><span class="tag amber">patient data</span></div>
-          <div class="node-status">● Labs fetched</div>
-        </div>
+        <div class="node-status">● Intent, role, and route plan selected</div>
       </div>
     </div>
 
     <div class="connector"><div class="connector-line" id="c4"></div></div>
 
-    <!-- Node 5: Token Budget -->
+    <!-- Node 5: Source Selection -->
     <div class="node" id="n5">
-      <div class="node-icon">⚖️</div>
+      <div class="node-icon">🧭</div>
       <div class="node-body">
-        <div class="node-label">Token Budget Enforcer</div>
-        <div class="node-sub">Rerank → fit all sources within 2000 tokens</div>
-        <div class="token-bar">
-          <div class="token-seg" style="width:80px;background:var(--amber)" title="HMS"></div>
-          <span class="token-label">HMS 400</span>
-          <div class="token-seg" style="width:120px;background:var(--teal);margin-left:4px"></div>
-          <span class="token-label">RAG 600</span>
-          <div class="token-seg" style="width:60px;background:var(--purple);margin-left:4px"></div>
-          <span class="token-label">Neo4j 300</span>
+        <div class="node-label">Smart Source Selection</div>
+        <div class="node-sub">Use only needed services: RAG, Graph, HMS, or combined</div>
+        <div class="node-tags">
+          <span class="tag teal">least privilege</span>
+          <span class="tag">skip unused tools</span>
+          <span class="tag amber">patient auth required</span>
         </div>
-        <div class="node-status">● Context: 1847 / 2000 tokens</div>
+        <div class="node-status">● Minimal backend set selected</div>
       </div>
     </div>
 
     <div class="connector"><div class="connector-line" id="c5"></div></div>
 
-    <!-- Node 6: Clinical Verifier -->
-    <div class="node amber" id="n6">
-      <div class="node-icon">🔬</div>
-      <div class="node-body">
-        <div class="node-label">Evidence & Safety Pre-check</div>
-        <div class="node-sub">Contraindication signals · missing patient context · evidence readiness</div>
-        <div class="node-tags">
-          <span class="tag amber">WARN</span>
-          <span class="tag">contraindication detected</span>
-          <span class="tag">clinician review required</span>
+    <!-- Node 6: Parallel Fetch -->
+    <div class="parallel-row" id="n6-row">
+      <div class="node" id="n6a">
+        <div class="node-icon">📚</div>
+        <div class="node-body">
+          <div class="node-label">RAG Server</div>
+          <div class="node-sub">Qdrant hybrid retrieval · guideline corpus</div>
+          <div class="node-tags"><span class="tag teal">dense+sparse</span></div>
+          <div class="node-status">● Evidence chunks returned</div>
         </div>
-        <div class="node-status">● Contraindication detected in evidence → flagged for post-answer check</div>
+      </div>
+      <div class="node" id="n6b">
+        <div class="node-icon">🕸️</div>
+        <div class="node-body">
+          <div class="node-label">Graph RAG</div>
+          <div class="node-sub">Neo4j medical KG · bounded 2-hop query</div>
+          <div class="node-tags"><span class="tag purple">Cypher LIMIT</span></div>
+          <div class="node-status">● Relationships returned</div>
+        </div>
+      </div>
+      <div class="node" id="n6c">
+        <div class="node-icon">🏥</div>
+        <div class="node-body">
+          <div class="node-label">HMS / Tool Calling</div>
+          <div class="node-sub">Authorized patient labs, meds, visits, billing</div>
+          <div class="node-tags"><span class="tag amber">patient scoped</span></div>
+          <div class="node-status">● Patient data fetched</div>
+        </div>
       </div>
     </div>
 
     <div class="connector"><div class="connector-line" id="c6"></div></div>
 
-    <!-- Node 7: vLLM -->
+    <!-- Node 7: Token Budget -->
     <div class="node" id="n7">
-      <div class="node-icon">🧠</div>
+      <div class="node-icon">⚖️</div>
       <div class="node-body">
-        <div class="node-label">vLLM Engine — Aayu-Health-8B-AWQ</div>
-        <div class="node-sub">Fine-tuned Llama 3.1 · DPO LoRA · 6-layer guardrails</div>
-        <div class="node-tags">
-          <span class="tag teal">streaming SSE</span>
-          <span class="tag">AWQ quantized</span>
-          <span class="tag">GKE L4 GPU</span>
+        <div class="node-label">Token Budget + Evidence Envelope</div>
+        <div class="node-sub">Rerank, compact, cite, and fit evidence before synthesis</div>
+        <div class="token-bar">
+          <div class="token-seg" style="width:80px;background:var(--amber)" title="HMS"></div>
+          <span class="token-label">HMS</span>
+          <div class="token-seg" style="width:120px;background:var(--teal);margin-left:4px"></div>
+          <span class="token-label">RAG</span>
+          <div class="token-seg" style="width:60px;background:var(--purple);margin-left:4px"></div>
+          <span class="token-label">KG</span>
         </div>
-        <div class="node-status">● Generating response…</div>
+        <div class="node-status">● Evidence compacted and tagged</div>
       </div>
     </div>
 
     <div class="connector"><div class="connector-line" id="c7"></div></div>
 
-    <!-- Node 8: Response + DPO -->
-    <div class="node green" id="n8">
+    <!-- Node 8: Role Prompt + Private Checklist -->
+    <div class="node amber" id="n8">
+      <div class="node-icon">📋</div>
+      <div class="node-body">
+        <div class="node-label">Role Prompt + Private Safety Checklist</div>
+        <div class="node-sub">Doctor/patient/nurse/admin wording + hidden clinical checklist</div>
+        <div class="node-tags">
+          <span class="tag amber">private checklist</span>
+          <span class="tag">no CoT leak</span>
+          <span class="tag purple">role-aware</span>
+        </div>
+        <div class="node-status">● Clinical synthesis prompt built</div>
+      </div>
+    </div>
+
+    <div class="connector"><div class="connector-line" id="c8"></div></div>
+
+    <!-- Node 9: vLLM -->
+    <div class="node" id="n9">
+      <div class="node-icon">🧠</div>
+      <div class="node-body">
+        <div class="node-label">vLLM Engine — Aayu Health Model</div>
+        <div class="node-sub">Role-temperature control + guardrailed generation</div>
+        <div class="node-tags">
+          <span class="tag teal">doctor 0.1</span>
+          <span class="tag">patient 0.3</span>
+          <span class="tag">cap 0.3</span>
+        </div>
+        <div class="node-status">● Draft answer generated</div>
+      </div>
+    </div>
+
+    <div class="connector"><div class="connector-line" id="c9"></div></div>
+
+    <!-- Node 10: Post-answer verification -->
+    <div class="node green" id="n10">
       <div class="node-icon">✅</div>
       <div class="node-body">
-        <div class="node-label">Post-answer Verifier → Response + DPO</div>
-        <div class="node-sub">Draft checked · warnings attached · feedback → training export</div>
+        <div class="node-label">Clinical Verifier + Output Guards</div>
+        <div class="node-sub">Citation threshold · warn/block · role scope · reasoning cleanup</div>
         <div class="node-tags">
-          <span class="tag amber">verified output</span>
-          <span class="tag teal">DPO export</span>
-          <span class="tag">SFT / KTO</span>
-          <span class="tag purple">PHI-safe audit</span>
+          <span class="tag green">verified</span>
+          <span class="tag amber">WARN/BLOCK</span>
+          <span class="tag purple">no private text</span>
         </div>
-        <div class="node-status">● Response delivered · feedback collected</div>
+        <div class="node-status">● Final response sanitized</div>
+      </div>
+    </div>
+
+    <div class="connector"><div class="connector-line" id="c10"></div></div>
+
+    <!-- Node 11: Response + Flywheel -->
+    <div class="node green" id="n11">
+      <div class="node-icon">📈</div>
+      <div class="node-body">
+        <div class="node-label">Response, DPO Feedback, Audit + Metrics</div>
+        <div class="node-sub">SSE/buffered delivery · DPO export · Prometheus/Grafana</div>
+        <div class="node-tags">
+          <span class="tag teal">feedback</span>
+          <span class="tag">PHI-safe audit</span>
+          <span class="tag purple">observability</span>
+        </div>
+        <div class="node-status">● Delivered and measured</div>
       </div>
     </div>
 
   </div>
 
-  <!-- ── INFO PANEL ── -->
   <div class="info-panel" id="info-panel">
-    <div class="info-step-badge"><span class="dot"></span> <span id="info-badge">STEP 1 OF 11</span></div>
+    <div class="info-step-badge"><span class="dot"></span> <span id="info-badge">STEP 1 OF 12</span></div>
     <div class="info-title" id="info-title">Loading…</div>
     <div class="info-desc" id="info-desc"></div>
     <div class="info-cards" id="info-cards"></div>
@@ -493,7 +542,7 @@ body::before{
 <footer>
   <div class="step-dots" id="step-dots"></div>
   <div class="progress-track">
-    <div class="progress-fill" id="progress-fill" style="width:9%"></div>
+    <div class="progress-fill" id="progress-fill" style="width:8%"></div>
   </div>
   <div class="nav-btns">
     <button class="btn" id="btn-prev" onclick="prevStep()">← Prev</button>
@@ -505,174 +554,396 @@ body::before{
 <script>
 const STEPS = [
   {
-    nodes:['n0'], connectors:[],
-    color:'teal',
-    badge:'STEP 1 OF 11 — QUERY',
-    title:'Doctor sends a clinical query',
-    desc:'Aayu supports <strong>Hindi, Hinglish, and English</strong> queries — no language barrier. A doctor or patient types their question naturally. Here the doctor asks about Metformin safety in a CKD patient, mentioning specific lab values.',
-    cards:[
-      {label:'Sample Query',value:'"Metformin CKD mein safe hai kya? Creatinine 2.1 hai"'},
-      {label:'Language Detection',value:'Automatic — multilingual-e5-small embedding model handles all 3 languages in same vector space'},
-      {label:'Input Channels',value:'Web Chat UI · Mobile App · API (future)'},
+    "nodes": [
+      "n0"
     ],
-    highlight:{text:'"bukhar", "fever", "बुखार" — teeno same vector space mein hain. Language se route nahi banta — meaning se banta hai.',cls:'teal'}
+    "connectors": [],
+    "color": "teal",
+    "badge": "STEP 1 OF 12 — QUERY",
+    "title": "Doctor or patient sends a natural clinical query",
+    "desc": "Aayu accepts <strong>Hindi, Hinglish, and English</strong>. The user can ask informally, for example: <strong>“Metformin CKD mein safe hai kya? Creatinine 2.1 hai.”</strong>",
+    "cards": [
+      {
+        "label": "Input style",
+        "value": "Informal rural/Tier-2/Tier-3 phrasing is allowed; routing is based on meaning, not just exact keywords."
+      },
+      {
+        "label": "Clinical risk",
+        "value": "Medication safety + CKD + lab value makes this a high-risk clinical decision-support query."
+      },
+      {
+        "label": "Supported actors",
+        "value": "Patient, doctor, nurse, admin, guest — later layers decide allowed actions by role."
+      }
+    ],
+    "highlight": {
+      "text": "Language does not decide the route by itself. Query meaning, patient ownership terms, medical terms, and role context decide the route.",
+      "cls": "teal"
+    }
   },
   {
-    nodes:['n0','n1'], connectors:['c0'],
-    color:'teal',
-    badge:'STEP 2 OF 11 — CHAT UI',
-    title:'Aayu Chat UI receives the query',
-    desc:'The <strong>Next.js 14</strong> frontend handles authentication, billing (Razorpay), conversation history, and streaming. It passes the query to the MCP server with user identity, session context, and least-privilege patient context.',
-    cards:[
-      {label:'Tech Stack',value:'Next.js 14 · Prisma ORM · PostgreSQL · Redis · JWT auth'},
-      {label:'Auth Methods',value:'Email OTP · Google OAuth · GitHub OAuth · Phone OTP · role-aware clinician/patient session'},
-      {label:'Billing',value:'Razorpay integration · Token quota per plan · Usage tracking'},
+    "nodes": [
+      "n0",
+      "n1"
     ],
-    highlight:{text:'UI streams the response back token-by-token using SSE (Server-Sent Events) — doctor sees the answer as it is generated, like ChatGPT.',cls:'teal'}
+    "connectors": [
+      "c0"
+    ],
+    "color": "teal",
+    "badge": "STEP 2 OF 12 — CHAT UI",
+    "title": "Aayu Chat UI packages identity, history, quota, and safety context",
+    "desc": "The <strong>Next.js 16</strong> UI handles authentication, quota/billing, chat history, safe SSE streaming, and request shaping before sending the payload to MCP.",
+    "cards": [
+      {
+        "label": "Auth + isolation",
+        "value": "The UI binds patient identity from the authenticated actor, not from spoofable request-body fields."
+      },
+      {
+        "label": "Quota safety",
+        "value": "Billing usage resets use atomic/optimistic locking so concurrent requests do not double-reset quotas."
+      },
+      {
+        "label": "Streaming policy",
+        "value": "Low-risk replies can stream. High-risk clinical/HMS/medicine-safety paths can be buffered until verification completes."
+      }
+    ],
+    "highlight": {
+      "text": "The current implementation is safer than the old diagram: clinical Hinglish and forced-buffer intents are not blindly streamed before safety checks finish.",
+      "cls": "teal"
+    }
   },
   {
-    nodes:['n1','n2'], connectors:['c1'],
-    color:'purple',
-    badge:'STEP 3 OF 11 — SAFETY GATE',
-    title:'MCP Orchestrator: 4-layer safety check',
-    desc:'Every request passes through <strong>SafeOrchestrator</strong> — a strict pipeline with no shortcuts. Rate limit → Policy authorization → Intent classification → Tool authorization. If any check fails, the request is blocked and logged.',
-    cards:[
-      {label:'Rate Limiter',value:'Redis-backed distributed per-user throttling · works correctly across multiple MCP pods'},
-      {label:'Policy Engine',value:'JSON-defined matrix · per-tool risk tiers · role-based access (PATIENT vs CLINICIAN vs ADMIN)'},
-      {label:'Audit Log',value:'Every request logged with PHI-hashed patient ID · SHA-256 truncated · no raw PHI in model/audit logs'},
+    "nodes": [
+      "n1",
+      "n2"
     ],
-    highlight:{text:'Ek bhi layer skip nahi hoti. Chahe query kitni bhi simple ho — rate limit pehle check hoti hai, policy baad mein. Order hardcoded hai.',cls:'purple'}
+    "connectors": [
+      "c1"
+    ],
+    "color": "teal",
+    "badge": "STEP 3 OF 12 — MEMORY",
+    "title": "Conversation memory compresses old context safely",
+    "desc": "Long conversations are summarized with PHI redaction. The prompt receives a single persisted summary plus the latest raw turns, avoiding duplicate old messages.",
+    "cards": [
+      {
+        "label": "Summary trigger",
+        "value": "No summary below 8 turns; at 8+ turns older context is summarized."
+      },
+      {
+        "label": "Raw context kept",
+        "value": "Latest 3 turns remain raw so recent details are not lost."
+      },
+      {
+        "label": "UI metadata",
+        "value": "Uses lastSummary, lastSummaryAt, and summarizedTurnCount to avoid re-sending summarized old turns."
+      }
+    ],
+    "highlight": {
+      "text": "This is a new hardening addition: context stays compact, but recent clinical details still survive.",
+      "cls": "teal"
+    }
   },
   {
-    nodes:['n2'], connectors:[],
-    color:'purple',
-    badge:'STEP 4 OF 11 — INTENT',
-    title:'Intent Classifier: What does the query need?',
-    desc:'The classifier decides which backend(s) to call. It uses <strong>keyword rules first</strong> (fast, cheap), then <strong>embedding similarity</strong> for multilingual queries, then <strong>LLM fallback</strong> only for genuinely ambiguous cases.',
-    cards:[
-      {label:'Intent Types',value:'rag · hms · graph · cds · smalltalk'},
-      {label:'This Query',value:'Intent = CDS (clinical decision support) · mode = agent · needs multiple sources'},
-      {label:'CDS Triggers',value:'"safe hai kya", "dose adjust", "drug interaction", "contraindication"'},
+    "nodes": [
+      "n2",
+      "n3"
     ],
-    highlight:{text:'Hindi query "Metformin CKD mein safe hai kya" → embedding model samajhta hai ye CDS query hai, even though "safe" word alag language mein hai.',cls:'purple'}
+    "connectors": [
+      "c2"
+    ],
+    "color": "purple",
+    "badge": "STEP 4 OF 12 — SAFETY GATE",
+    "title": "MCP SafeOrchestrator applies request-level controls",
+    "desc": "Every request passes through <strong>rate limiting, policy authorization, route planning, tool authorization, audit logging, and metrics</strong>. Failures are blocked early.",
+    "cards": [
+      {
+        "label": "Policy",
+        "value": "Role-aware permissions decide whether HMS, tools, or clinical synthesis can be used."
+      },
+      {
+        "label": "Audit",
+        "value": "PHI-safe logs include trace IDs and hashed/redacted patient references, not raw patient identifiers."
+      },
+      {
+        "label": "Metrics",
+        "value": "Request role, intent, latency, verifier blocks, low-confidence routes, and silent tool drops are tracked."
+      }
+    ],
+    "highlight": {
+      "text": "This is the platform safety gate. It prevents the model from becoming the first line of defense.",
+      "cls": "purple"
+    }
   },
   {
-    nodes:['n2','n3'], connectors:['c2'],
-    color:'teal',
-    badge:'STEP 5 OF 11 — ROUTING',
-    title:'Smart Source Selection',
-    desc:'Instead of calling all backends for every query, <strong>sources_needed()</strong> selects only relevant backends based on intent and context. This saves 60-70% of unnecessary API calls.',
-    cards:[
-      {label:'RAG query',value:'sources = [rag] only — no Neo4j, no HMS'},
-      {label:'HMS query',value:'sources = [hms] only — needs patient_id'},
-      {label:'CDS query (this case)',value:'sources = [rag, neo4j, hms] — all 3 only when patient_id + role authorization are present'},
+    "nodes": [
+      "n3",
+      "n4"
     ],
-    highlight:{text:'Agar patient_id ya permission nahi hai to HMS call hi nahi hoti. Simple guideline lookup mein Neo4j skip ho jata hai. Smart routing = faster + safer + cheaper.',cls:'teal'}
+    "connectors": [
+      "c3"
+    ],
+    "color": "purple",
+    "badge": "STEP 5 OF 12 — ROUTER L99",
+    "title": "Router L99 decides intent with normalization, signals, and margin checks",
+    "desc": "The router normalizes Hinglish spellings, scores deterministic signals, then uses gated semantic top-k only when the confidence and margin are safe.",
+    "cards": [
+      {
+        "label": "Normalizer",
+        "value": "bukhar/bukhaar/jwar → fever; dawa/dawai/goli → medicine; meri/mera/mere → ownership signals."
+      },
+      {
+        "label": "Protected routes",
+        "value": "Billing, report, HMS, CDS, and emergency routes are not overridden by weak semantic matches."
+      },
+      {
+        "label": "Ambiguity handling",
+        "value": "Low-margin semantic routes create redacted review events and can ask a clarification instead of guessing."
+      }
+    ],
+    "highlight": {
+      "text": "Two original Phase-2 items remain documented follow-ups: Redis embedding cache/reload and admin approval loop for router learning.",
+      "cls": "purple"
+    }
   },
   {
-    nodes:['n3','n4a','n4b','n4c'], connectors:['c3'],
-    color:'teal',
-    badge:'STEP 6 OF 11 — PARALLEL FETCH',
-    title:'3 backends called simultaneously',
-    desc:'Using <strong>asyncio.gather()</strong>, all 3 sources are called at the same time — not one by one. Total wait time = slowest source, not sum of all. If any source fails, others continue (return_exceptions=True).',
-    cards:[
-      {label:'RAG Server',value:'Qdrant vector search · multilingual embeddings · top-5 chunks · score threshold 0.72 · internal API-key auth'},
-      {label:'Graph RAG — Neo4j',value:'30M nodes, 35M edges · 2-hop Cypher query · LIMIT 15 enforced · entity extraction first'},
-      {label:'HMS Microservices',value:'30+ services · minimum-necessary patient labs, vitals, medications · creatinine=2.1 fetched after authorization'},
+    "nodes": [
+      "n4",
+      "n5"
     ],
-    highlight:{text:'Neo4j mein 30 million nodes hain — lekin hum sirf 2-hop subgraph lete hain aur LIMIT 15 lagate hain. Poora graph kabhi nahi aata.',cls:'purple'}
+    "connectors": [
+      "c4"
+    ],
+    "color": "teal",
+    "badge": "STEP 6 OF 12 — SOURCE SELECTION",
+    "title": "Only the required services are selected",
+    "desc": "The route plan chooses RAG, Graph RAG, HMS/tool-calling, or a combined path. Patient data is fetched only when identity and authorization are present.",
+    "cards": [
+      {
+        "label": "Guideline query",
+        "value": "RAG only — no HMS or graph call unless needed."
+      },
+      {
+        "label": "Patient query",
+        "value": "HMS/tool-calling only after authenticated patient/clinician scope is verified."
+      },
+      {
+        "label": "CDS query",
+        "value": "For medication safety with patient context: RAG + Graph + HMS may be selected together."
+      }
+    ],
+    "highlight": {
+      "text": "Smart source selection cuts latency and reduces data exposure. Unneeded tools are skipped.",
+      "cls": "teal"
+    }
   },
   {
-    nodes:['n4a','n4b','n4c','n5'], connectors:['c4'],
-    color:'teal',
-    badge:'STEP 7 OF 11 — TOKEN BUDGET',
-    title:'Token Budget: All 3 sources → 2000 tokens',
-    desc:'Raw results from 3 backends can be 50,000+ tokens. <strong>budget_evidence()</strong> lexically reranks all chunks by relevance, then fits the most relevant content within 2000 tokens — per-source budget enforced.',
-    cards:[
-      {label:'HMS allocation',value:'400 tokens · patient-specific data always gets priority slot'},
-      {label:'RAG allocation',value:'600 tokens · top-3 most relevant guideline chunks'},
-      {label:'Neo4j allocation',value:'300 tokens · contraindication relationships in text format'},
-      {label:'Clinical boost',value:'+0.05 score for chunks containing "contraindicated", "severity", "creatinine"'},
+    "nodes": [
+      "n5",
+      "n6a",
+      "n6b",
+      "n6c"
     ],
-    highlight:{text:'LLM ko 2000 tokens milte hain — focused, relevant, compact. 50,000 token context nahi. Isse answer fast hota hai aur hallucination kam hoti hai.',cls:'teal'}
+    "connectors": [
+      "c5"
+    ],
+    "color": "teal",
+    "badge": "STEP 7 OF 12 — PARALLEL FETCH",
+    "title": "RAG, Graph, and HMS data can be fetched in parallel",
+    "desc": "When multiple sources are needed, they are fetched concurrently. A failing source is handled explicitly instead of silently disappearing.",
+    "cards": [
+      {
+        "label": "RAG Server",
+        "value": "Qdrant dense+sparse retrieval; ingestion uses deterministic chunk_hash and idempotent vector upsert."
+      },
+      {
+        "label": "Graph RAG",
+        "value": "Neo4j medical knowledge graph; bounded relationship retrieval for contraindications and interactions."
+      },
+      {
+        "label": "HMS / Tools",
+        "value": "Authorized patient labs, prescriptions, appointments, billing, and encounters are fetched with minimum necessary scope."
+      }
+    ],
+    "highlight": {
+      "text": "Silent tool drops are now WARNING logs + metrics, not invisible failures.",
+      "cls": "amber"
+    }
   },
   {
-    nodes:['n5','n6'], connectors:['c5'],
-    color:'amber',
-    badge:'STEP 8 OF 11 — PRE-GENERATION SAFETY',
-    title:'Evidence & Safety Pre-check before generation',
-    desc:'Before the model writes the answer, Aayu prepares deterministic safety signals from evidence: contraindications, missing patient context, unsupported-lab risk, and mandatory clinician-review notes.',
-    cards:[
-      {label:'Check 1 — Contraindication Signal',value:'Evidence contains "CONTRAINDICATED_IN → CKD_Stage4" → generation prompt receives a mandatory WARN signal'},
-      {label:'Check 2 — Unsupported-number Risk',value:'If draft later says "creatinine is 1.8" while evidence says 2.1 → post-answer verifier can BLOCK'},
-      {label:'Check 3 — Missing Patient Context',value:'Medication decision without patient data requires uncertainty + clinician-review language'},
-      {label:'Hindi support',value:'Hindi stopwords included in overlap check — "है", "में", "की" filtered correctly'},
+    "nodes": [
+      "n6a",
+      "n6b",
+      "n6c",
+      "n7"
     ],
-    highlight:{text:'Is stage par system LLM ko blind answer dene nahi deta. Evidence signals pehle prompt mein jaate hain; final answer LLM ke baad verify hota hai.',cls:'amber'}
+    "connectors": [
+      "c6"
+    ],
+    "color": "teal",
+    "badge": "STEP 8 OF 12 — EVIDENCE BUDGET",
+    "title": "Evidence is compacted, ranked, and tagged before synthesis",
+    "desc": "The token-budget layer keeps the most useful evidence and source tags while preventing massive raw backend output from entering the model prompt.",
+    "cards": [
+      {
+        "label": "RAG quality",
+        "value": "Corpus validation detects missing metadata, duplicate chunk_hash, stale years, sparse mismatch, and vector dimension mismatch."
+      },
+      {
+        "label": "Evidence tags",
+        "value": "RAG, KG/Graph, and HMS evidence are tagged so the clinical verifier can require citations."
+      },
+      {
+        "label": "Latency control",
+        "value": "Compact context avoids 50k-token prompt explosions and reduces hallucination surface area."
+      }
+    ],
+    "highlight": {
+      "text": "The model receives an evidence envelope, not a backend dump.",
+      "cls": "teal"
+    }
   },
   {
-    nodes:['n6','n7'], connectors:['c6'],
-    color:'teal',
-    badge:'STEP 9 OF 11 — LLM INFERENCE',
-    title:'vLLM generates the clinical answer',
-    desc:'The compact 2000-token context + pre-check safety signals go to <strong>Aayu-Health-8B-AWQ</strong> — a fine-tuned Llama 3.1 8B model with DPO LoRA, running on GKE with L4 GPU, AWQ quantized for efficiency.',
-    cards:[
-      {label:'Model',value:'aayu-health-8b-v5-dpo · Llama 3.1 8B base · QLoRA fine-tuned · AWQ quantized'},
-      {label:'Guardrails',value:'6-layer pipeline: identity guard · emergency guard · input guard · pediatric · pregnancy · output guard'},
-      {label:'Inference',value:'GKE L4 GPU node pool · vLLM serving · OpenAI-compatible API · streaming SSE'},
+    "nodes": [
+      "n7",
+      "n8"
     ],
-    highlight:{text:'Model Indian clinical context, ICMR-style guidelines, South Asian BMI thresholds, and Hinglish support ke liye tuned hai — final clinical decision hamesha clinician ke under rahega.',cls:'teal'}
+    "connectors": [
+      "c7"
+    ],
+    "color": "amber",
+    "badge": "STEP 9 OF 12 — ROLE + PRIVATE CHECKLIST",
+    "title": "Role-aware prompt plus private safety checklist",
+    "desc": "For multi-tool clinical synthesis, the orchestrator adds role-specific instructions and a private checklist. The checklist guides safety checks but must never appear in the answer.",
+    "cards": [
+      {
+        "label": "Role prompt",
+        "value": "Doctor, nurse, patient, admin, and guest get different allowed wording and scope."
+      },
+      {
+        "label": "Private checklist",
+        "value": "Check HMS context, KG contraindications, guideline evidence, emergency red flags, then produce final answer only."
+      },
+      {
+        "label": "Leak prevention",
+        "value": "Final output is sanitized for <think>, Think:, Reasoning:, Analysis:, and private checklist text."
+      }
+    ],
+    "highlight": {
+      "text": "This is not chain-of-thought exposure. It is a hidden safety instruction plus output sanitization.",
+      "cls": "amber"
+    }
   },
   {
-    nodes:['n7','n8'], connectors:['c7'],
-    color:'green',
-    badge:'STEP 10 OF 11 — POST-ANSWER VERIFICATION',
-    title:'Draft answer is verified, then streamed',
-    desc:'After vLLM drafts the response, the post-answer clinical verifier checks it against evidence. Unsupported numbers can be blocked; contraindications and uncertainty warnings are attached before the response reaches the doctor.',
-    cards:[
-      {label:'Answer Format',value:'Differential diagnosis · Investigations · Treatment plan · Red flags · Evidence references'},
-      {label:'Warning Attached',value:'"Metformin is generally CONTRAINDICATED in CKD Stage 4 (eGFR <30). Clinician review recommended."'},
-      {label:'Sources Cited',value:'[RAG: ICMR Guidelines 2023] [Neo4j: Metformin→CONTRAINDICATED→CKD_Stage4] [HMS: creatinine=2.1]'},
+    "nodes": [
+      "n8",
+      "n9"
     ],
-    highlight:{text:'High-risk cases mein uncertainty statement and clinician-review language mandatory hai. Verifier unsupported claims ko flag/block karta hai before final streaming.',cls:'teal'}
+    "connectors": [
+      "c8"
+    ],
+    "color": "teal",
+    "badge": "STEP 10 OF 12 — vLLM GENERATION",
+    "title": "vLLM generates with role-based temperature control",
+    "desc": "The model generates from the compact evidence envelope, role prompt, and safety constraints. Temperature is selected by role to reduce risky creativity in clinical contexts.",
+    "cards": [
+      {
+        "label": "Role temperature",
+        "value": "Doctor=0.1, nurse=0.2, patient=0.3, admin=0.2, guest/unknown=0.3."
+      },
+      {
+        "label": "Doctor cap",
+        "value": "Requested doctor temperature is capped at 0.3."
+      },
+      {
+        "label": "Guardrails",
+        "value": "Input, emergency, pediatric, pregnancy, identity, and output guardrails stay active around generation."
+      }
+    ],
+    "highlight": {
+      "text": "Clinical generation is intentionally conservative. Unknown role falls back to patient-safe behavior.",
+      "cls": "teal"
+    }
   },
   {
-    nodes:['n8'], connectors:[],
-    color:'green',
-    badge:'STEP 11 OF 11 — FLYWHEEL',
-    title:'DPO Flywheel: Today\'s feedback = tomorrow\'s training',
-    desc:'After the doctor reads the answer, they can rate it 👍 or 👎. Feedback goes into a reviewed <strong>DPO/SFT/KTO export pipeline</strong> — creating curated training data for the next model version. Safety-tagged examples are reviewed before training.',
-    cards:[
-      {label:'Feedback Collection',value:'Thumbs up/down · Admin feedback review · Gold standard response writing · Safety violation tagging'},
-      {label:'Training Export',value:'export-dpo-jsonl.ts · export-sft-jsonl.ts · export-kto-jsonl.ts — scripts for each training format'},
-      {label:'Model Improvement',value:'DPO LoRA fine-tuning with TRL DPOTrainer · QLoRA r=16 · beta=0.1 · deployed to GKE'},
-      {label:'Full Loop',value:'User query → MCP → RAG+Graph+HMS → vLLM → Answer → Feedback → Training → Better model'},
+    "nodes": [
+      "n9",
+      "n10"
     ],
-    highlight:{text:'Ye controlled learning loop hai: feedback pehle review hota hai, unsafe examples tag hote hain, phir curated data next model version mein jaata hai.',cls:'teal'}
+    "connectors": [
+      "c9"
+    ],
+    "color": "green",
+    "badge": "STEP 11 OF 12 — POST-ANSWER SAFETY",
+    "title": "Clinical verifier and output guards validate the draft answer",
+    "desc": "After drafting, the answer is checked against evidence and role scope. Unsupported clinical claims can warn or block, and leaked reasoning/private text is removed.",
+    "cards": [
+      {
+        "label": "Citation verifier",
+        "value": "Clinical answers with substantial evidence need accepted citation/source markers; missing support can WARN or BLOCK."
+      },
+      {
+        "label": "Role output guard",
+        "value": "Patient-facing output cannot become doctor-only decision support; admin cannot receive clinical advice."
+      },
+      {
+        "label": "Leak cleanup",
+        "value": "No <think>, Reasoning, Analysis, private checklist, or raw prompt sections should reach the user."
+      }
+    ],
+    "highlight": {
+      "text": "High-risk answers are verified after generation, not trusted just because the model produced them.",
+      "cls": "green"
+    }
   },
+  {
+    "nodes": [
+      "n10",
+      "n11"
+    ],
+    "connectors": [
+      "c10"
+    ],
+    "color": "green",
+    "badge": "STEP 12 OF 12 — RESPONSE + FLYWHEEL",
+    "title": "Answer is delivered, measured, audited, and optionally used for learning",
+    "desc": "The final answer returns to the UI with safety metadata. Feedback, DPO/SFT/KTO exports, admin review, and Prometheus/Grafana metrics close the loop.",
+    "cards": [
+      {
+        "label": "Delivery",
+        "value": "Safe response is returned via SSE when allowed or buffered for high-risk clinical paths."
+      },
+      {
+        "label": "Learning",
+        "value": "Feedback can feed reviewed DPO/SFT/KTO export pipelines; unsafe examples require review before training."
+      },
+      {
+        "label": "Observability",
+        "value": "Grafana docs cover verifier block rate, empty RAG retrieval, p95 latency, silent tool drops, and low-confidence routing."
+      }
+    ],
+    "highlight": {
+      "text": "Production safety is operational: visible metrics, PHI-safe audit logs, and reviewed learning loops.",
+      "cls": "green"
+    }
+  }
 ];
 
 let currentStep = 0;
 let playing = true;
 let timer = null;
 
-const allNodeIds = ['n0','n1','n2','n3','n4a','n4b','n4c','n5','n6','n7','n8'];
-const allConnIds = ['c0','c1','c2','c3','c4','c5','c6','c7'];
+const allNodeIds = ['n0','n1','n2','n3','n4','n5','n6a','n6b','n6c','n7','n8','n9','n10','n11'];
+const allConnIds = ['c0','c1','c2','c3','c4','c5','c6','c7','c8','c9','c10'];
 
 function render(step){
   const s = STEPS[step];
 
-  // Reset all nodes
   allNodeIds.forEach(id=>{
     const el=document.getElementById(id);
     if(!el)return;
     el.className='node';
-    if(id==='n4a'||id==='n4b'||id==='n4c'){
-      // inside parallel row
-    }
   });
 
-  // Mark done nodes (all nodes from previous steps)
   const prevNodes=new Set();
   for(let i=0;i<step;i++){STEPS[i].nodes.forEach(n=>prevNodes.add(n))}
   prevNodes.forEach(id=>{
@@ -680,16 +951,14 @@ function render(step){
     if(el){el.classList.add('done')}
   });
 
-  // Activate current nodes
   s.nodes.forEach(id=>{
     const el=document.getElementById(id);
     if(!el)return;
     el.className='node active';
-    const col=s.color==='purple'?'purple':s.color==='amber'?'amber':s.color==='green'?'green':'';
+    const col=s.color==='purple'?'purple':s.color==='amber'?'amber':s.color==='green'?'green':s.color==='red'?'red':'';
     if(col)el.classList.add(col);
   });
 
-  // Animate connectors
   allConnIds.forEach(id=>{
     const el=document.getElementById(id);
     if(!el)return;
@@ -702,7 +971,6 @@ function render(step){
     el.classList.add('flowing');
   });
 
-  // Update info panel
   const panel=document.getElementById('info-panel');
   panel.style.opacity='0';
   setTimeout(()=>{
@@ -731,21 +999,21 @@ function render(step){
     panel.style.opacity='1';
   },180);
 
-  // Progress
   const pct=Math.round(((step+1)/STEPS.length)*100);
   document.getElementById('progress-fill').style.width=pct+'%';
-
-  // Header counter
   document.getElementById('hdr-step').textContent=step+1;
 
-  // Dots
   document.querySelectorAll('.step-dot').forEach((d,i)=>{
     d.className='step-dot'+(i===step?' active':i<step?' done':'');
   });
 
-  // Buttons
   document.getElementById('btn-prev').disabled=step===0;
   document.getElementById('btn-next').disabled=step===STEPS.length-1;
+
+  const firstNode = document.getElementById(s.nodes[0]);
+  if(firstNode){
+    firstNode.scrollIntoView({behavior:'smooth', block:'center'});
+  }
 }
 
 function nextStep(){
@@ -760,7 +1028,7 @@ function startPlay(){
   timer=setInterval(()=>{
     if(currentStep<STEPS.length-1){currentStep++;render(currentStep)}
     else{stopPlay()}
-  },3500);
+  },3800);
 }
 function stopPlay(){
   playing=false;
@@ -769,23 +1037,20 @@ function stopPlay(){
 }
 function togglePlay(){if(playing)stopPlay();else startPlay()}
 
-// Build dots
 const dotsEl=document.getElementById('step-dots');
 STEPS.forEach((_,i)=>{
   const d=document.createElement('div');
   d.className='step-dot'+(i===0?' active':'');
-  d.onclick=()=>{currentStep=i;render(i)};
+  d.onclick=()=>{currentStep=i;render(i); if(playing){stopPlay();}};
   dotsEl.appendChild(d);
 });
 
-// Keyboard nav
 document.addEventListener('keydown',e=>{
-  if(e.key==='ArrowRight'||e.key===' ')nextStep();
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();nextStep();}
   if(e.key==='ArrowLeft')prevStep();
   if(e.key==='p'||e.key==='P')togglePlay();
 });
 
-// Init
 render(0);
 setTimeout(startPlay,1500);
 </script>
